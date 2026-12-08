@@ -2,6 +2,7 @@
 create class SaveSelector : public Scene
 SaveSelector should make you be able to select saves create rename and delete. accessing will put you into The RoomScene initilized from Flags coord and roomid;
 SaveSystem already contains allot of apis
+use arrays instead of vectors on compilertime known registries
 
 //could be done if bored
 onExit func in Scene;
