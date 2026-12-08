@@ -4,7 +4,7 @@ setlocal
 set "CXX=C:\msys64\mingw64\bin\g++.exe"
 set "PATH=C:\msys64\mingw64\bin;%PATH%"
 
-set "CXXFLAGS=-std=c++20 -Wall -Wextra -O2 -static"
+set "CXXFLAGS=-std=c++20 -static"
 set "INCLUDE=-Iinc"
 set "LIBS=-lsfml-graphics -lsfml-window -lsfml-system"
 
@@ -23,9 +23,5 @@ if errorlevel 1 (
 
 echo.
 echo [SUCCESS] Build completed!
-echo [RUN] Starting Game.exe...
-
-cd bin
-start "" Game.exe --debug
 
 endlocal
