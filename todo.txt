@@ -1,1 +1,17 @@
-onExit func;
+//next step
+create class SaveSelector : public Scene
+SaveSelector should make you be able to select saves create rename and delete. accessing will put you into The RoomScene initilized from Flags coord and roomid;
+SaveSystem already contains allot of apis
+
+//could be done if bored
+onExit func in Scene;
+change main deduplicate debug values;
+implement scene switch with eg scenemanager;
+shadar system resolve memory management and create a religable raii system;
+std::unique_ptr<sf::Texture> atlas -> sf::Texture atlas (compiler bug was fixed you can change it now)
+check if overlays and shadars use the right view
+
+resolve request closing, it should not be a public bool
+
+//later
+maybe change mouse to arrow keys
