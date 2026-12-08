@@ -26,12 +26,13 @@ private:
     SaveSystem saves;
     EventManager events;
     InputManager input;
+    SoundPlayer sound;
     uint8_t gameTick = 0;
 
 
     //EventManager::Subscription Subscriptions;
 
-    GameContext gamecontext{gameTick,input,events,overlay,window,saves};
+    GameContext gamecontext{gameTick,input,events,overlay,window,saves,sound};
     RenderContext prerendercontext{rendertexture,states};
     RenderContext postrendercontext{window,states};
 

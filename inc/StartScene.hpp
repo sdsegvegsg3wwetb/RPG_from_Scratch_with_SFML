@@ -24,9 +24,13 @@ private:
     int existing_saves_count;
     std::vector<TextField> saves;
 
+    SoundPlayer::LoadedSound button_sound;
+
 public:
-    StartScene()
-      : font("../assets/fonts/calibri.ttf"),
+    StartScene(GameContext& gamecontext, RenderContext& rendercontext)
+      : Scene(gamecontext, rendercontext),
+        button_sound(context.sound,SoundID::Button),
+        font("../assets/fonts/calibri.ttf"),
         loadsavesbutton(TextureID::NineSliceButton, font),
         settingsbutton(TextureID::NineSliceButton, font),
         closebutton(TextureID::NineSliceButton, font),
@@ -63,7 +67,7 @@ public:
         closebutton.setFillColor(sf::Color::Black);
     }
 
-    void init(GameContext& context) override
+    void init() override
     {
         context.target.setView(
             sf::View{
@@ -73,9 +77,11 @@ public:
                 }
             }
         );
+
+        context.sound.preload(SoundID::Button);
     }
 
-    void update(GameContext& context) override
+    void update() override
     {
         auto mouse_pos = context.input.getMousePos();
         auto confirm = context.input.wasPressed(InputAction::LeftClick);
@@ -98,7 +104,7 @@ public:
             //context.events.emmit(RequestSceneSwitch{SceneID::RoomScene})
         }
     }
-    void draw(RenderContext& context) override
+    void draw() override
     {
         context.target.draw(background);
         continuebutton.draw(context.target);

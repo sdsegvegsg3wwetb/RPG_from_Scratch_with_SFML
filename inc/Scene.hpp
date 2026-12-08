@@ -13,10 +13,17 @@
 class Scene
 {
 public:
+    GameContext& context;
+    RenderContext& rcontext;
+    Scene(GameContext& gamecontext, RenderContext& rendercontext)
+      : context(gamecontext), rcontext(rendercontext)
+    {
+        
+    }
     virtual ~Scene() = default;
-
-    virtual void init(GameContext& context) {}
-    virtual void update(GameContext& context) = 0;
-    virtual void draw(RenderContext& context) = 0;
-    virtual void save(GameContext& context) {}
+    
+    virtual void init() {}
+    virtual void update() = 0;
+    virtual void draw() = 0;
+    virtual void save() {}
 };

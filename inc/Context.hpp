@@ -3,7 +3,8 @@
 #include "InputManager.hpp"
 #include <cstdint>
 #include <SFML/Graphics.hpp>
-#include <SaveSystem.hpp>
+#include "SaveSystem.hpp"
+#include "SoundPlayer.hpp"
 
 class OverlayManager;
 
@@ -19,6 +20,8 @@ struct GameContext
     sf::RenderTarget& target; //target
 
     SaveSystem& saves;
+
+    SoundPlayer& sound;
 };
 
 struct RenderContext

@@ -43,6 +43,7 @@ private:
     {
         std::string path;
         LoadPolicy policy = LoadPolicy::Lazy;
+        float local_valume;
 
         std::optional<sf::SoundBuffer> buffer;
         std::unique_ptr<sf::Sound> sound;
@@ -171,12 +172,13 @@ public:
 
     class LoadedSound
     {
-        friend class SoundPlayer;
 
     private:
 
         SoundPlayer* player;
         SoundID id;
+        
+    public:
 
         LoadedSound(SoundPlayer& player, SoundID id)
             : player(&player), id(id)
@@ -233,7 +235,11 @@ public:
 
         auto& data = sounds[index(id)];
 
-        data.sound->setVolume(mastervalume);
+        auto& valume = data.local_valume;
+
+        const float total_valume = mastervalume * valume / 100.f;
+
+        data.sound->setVolume(total_valume);
         data.sound->play();
 
         return true;
@@ -261,15 +267,14 @@ public:
             sound->stop();
     }
 
-    void setVolume(SoundID id, float volume)
+    void setVolume(SoundID id, float argvolume)
     {
         if (!validID(id))
             return;
 
-        auto& sound = sounds[index(id)].sound;
+        auto& valume = sounds[index(id)].local_valume;
 
-        if (sound)
-            sound->setVolume(volume);
+        valume = argvolume;
     }
 
     void setLooping(SoundID id, bool looping)
