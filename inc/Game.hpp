@@ -6,6 +6,7 @@
 #include "RegistryInitializer.hpp"
 #include "OverlayManager.hpp"
 #include <optional>
+#include "SceneManager.hpp"
 
 class Game
 {
@@ -19,22 +20,21 @@ private:
     sf::View windowView;
     sf::RenderTexture rendertexture;
 
-    std::unique_ptr<Scene> scene = nullptr;
-    //std::optional<SceneID> pendingSceneChange;
-
     OverlayManager overlay;
     SaveSystem saves;
     EventManager events;
     InputManager input;
-    SoundPlayer sound;
+    SoundPlayer sounds;
     uint8_t gameTick = 0;
 
 
     //EventManager::Subscription Subscriptions;
 
-    GameContext gamecontext{gameTick,input,events,overlay,window,saves,sound};
+    GameContext gamecontext{gameTick,input,events,overlay,window,saves,sounds};
     RenderContext prerendercontext{rendertexture,states};
     RenderContext postrendercontext{window,states};
+
+    SceneManager scenes;
 
 public:
     Game();

@@ -2,11 +2,10 @@
 #include "Debug.h"
 #include <iostream>
 #include <string>
+#include <string_view>
 
 int main(int argc, char* argv[])
 {
-    bool debugMode = false;
-    bool createDefault = false;
 
     for (int i = 1; i < argc; ++i)
     {
@@ -14,20 +13,18 @@ int main(int argc, char* argv[])
 
         if (arg == "--debug")
         {
-            debugMode = true;
+            Debug::Enabled = true;
         }
         else if (arg == "--create_default")
         {
-            createDefault = true;
+            Create_Default::Enabled = true;
         }
     }
 
-    Debug::Enabled = debugMode;
-    Create_Default::Enabled = createDefault;
 
-    if (createDefault)
+    if (Create_Default::Enabled)
         std::cout << "requesting Default creation\n";
-    if (debugMode)
+    if (Debug::Enabled)
         std::cout << "Debug mode enabled\n";
 
     Game game;

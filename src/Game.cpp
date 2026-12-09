@@ -7,7 +7,8 @@ Game::Game()
     : gameView(sf::FloatRect({0.f, 0.f}, RenderSettings::View)),
       windowView(sf::FloatRect({0.f, 0.f}, RenderSettings::View)),
       window(sf::VideoMode({800u, 600u}), "My Game"),
-      input(window, windowView)
+      input(window, windowView),
+      scenes(gamecontext,prerendercontext)
 {
     window.setView(windowView);
 
@@ -28,6 +29,7 @@ void Game::init()
     sf::Clock clock;
     //Registration and gamecontextinit
     RegistryInitializer::init();
+    sounds.init();
     if (!saves.init())
     {
         throw std::runtime_error("Failed SaveSystem::init");
@@ -44,8 +46,8 @@ void Game::init()
 
     overlay.applyRuleset(gameplayRules);
     //Testing
-    scene = std::make_unique<StartScene>();
-    scene->init(gamecontext);
+    scenes.init();
+    scenes.requestSceneChange(SceneID::StartScene);
 
     std::cout << "Game init took " << clock.getElapsedTime().asMicroseconds() << " us\n";
 }
@@ -94,16 +96,16 @@ void Game::update()
     }
 
     gameTick++;
-    scene->update(gamecontext);
+    scenes.update();
     overlay.update();
 }
 
 void Game::render()
 {
-    window.clear();
-    rendertexture.clear();
+    window.clear(sf::Color::Magenta);
+    rendertexture.clear(sf::Color::Blue);
 
-    scene->draw(prerendercontext);
+    scenes.draw();
     rendertexture.display();
 
     window.setView(windowView);

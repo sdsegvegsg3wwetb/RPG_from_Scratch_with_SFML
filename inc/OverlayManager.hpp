@@ -17,10 +17,6 @@
 class GameContext;
 struct RenderContext;
 
-// ============================================================
-// OVERLAY REGISTRATION
-// ============================================================
-
 #define OVERLAY_LIST(X) \
     X(Dialog, DialogUI) \
     X(Particle, ParticleOverlay) \
@@ -42,10 +38,6 @@ constexpr std::size_t OVERLAY_COUNT =
     static_cast<std::size_t>(OverlayType::Count);
 
 
-// ============================================================
-// OVERLAY BASE CLASS
-// ============================================================
-
 class Overlay
 {
 public:
@@ -65,11 +57,6 @@ protected:
     bool pauseWorld = false;
 };
 
-
-// ============================================================
-// PAUSE UI
-// ============================================================
-
 class PauseUI : public Overlay
 {
 private:
@@ -83,10 +70,6 @@ public:
     void draw(RenderContext& context) override;
 };
 
-
-// ============================================================
-// PARTICLE OVERLAY
-// ============================================================
 
 struct ParticleData
 {
@@ -125,10 +108,6 @@ public:
 };
 
 
-// ============================================================
-// OTHER OVERLAYS
-// ============================================================
-
 class DialogUI : public Overlay
 {};
 
@@ -138,10 +117,6 @@ class InventoryUI : public Overlay
 class MapUI : public Overlay
 {};
 
-
-// ============================================================
-// OVERLAY RULESET
-// ============================================================
 
 struct OverlayRule
 {
@@ -164,10 +139,6 @@ public:
     const OverlayRule* getRule(OverlayType type) const;
 };
 
-
-// ============================================================
-// OVERLAY MANAGER
-// ============================================================
 
 class OverlayManager
 {
@@ -296,10 +267,6 @@ public:
     void clear();
 };
 
-
-// ============================================================
-// TEMPLATE IMPLEMENTATIONS
-// ============================================================
 
 constexpr std::size_t OverlayManager::indexOf(OverlayType type)
 {
