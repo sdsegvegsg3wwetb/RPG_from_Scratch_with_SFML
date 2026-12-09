@@ -25,11 +25,13 @@ private:
     std::vector<TextField> saves;
 
     SoundPlayer::LoadedSound button_sound;
+    SoundPlayer::LoadedSound background_sound;
 
 public:
     StartScene(GameContext& gamecontext, RenderContext& rendercontext)
       : Scene(gamecontext, rendercontext),
         button_sound(context.sound,SoundID::Button),
+        background_sound(context.sound,SoundID::StartRoom),
         font("../assets/fonts/calibri.ttf"),
         loadsavesbutton(TextureID::NineSliceButton, font),
         settingsbutton(TextureID::NineSliceButton, font),
@@ -65,6 +67,8 @@ public:
         closebutton.setAlignment(alignment);
         closebutton.setString("Close");
         closebutton.setFillColor(sf::Color::Black);
+
+        background_sound.play();
     }
 
     void init() override
@@ -87,29 +91,33 @@ public:
         auto confirm = context.input.wasPressed(InputAction::LeftClick);
         if (closebutton.contains(mouse_pos) && confirm)
         {
+            button_sound.play();
             Debug::log("[StartScene::update] Close Button Pressed");
             RequestClosing::Request = true;
         }
         else if (loadsavesbutton.contains(mouse_pos) && confirm)
         {
+            button_sound.play();
             //context.events.emmit(RequestSceneSwitch{SceneID::LoadSaveSceen});
         }
         else if (settingsbutton.contains(mouse_pos) && confirm)
         {
+            button_sound.play();
             //settingsscene
         }
         else if (continuebutton.contains(mouse_pos) && confirm)
         {
+            button_sound.play();
             context.saves.loadCurrentSave();
             //context.events.emmit(RequestSceneSwitch{SceneID::RoomScene})
         }
     }
     void draw() override
     {
-        context.target.draw(background);
-        continuebutton.draw(context.target);
-        loadsavesbutton.draw(context.target);
-        settingsbutton.draw(context.target);
-        closebutton.draw(context.target);
+        rcontext.target.draw(background);
+        continuebutton.draw(rcontext.target);
+        loadsavesbutton.draw(rcontext.target);
+        settingsbutton.draw(rcontext.target);
+        closebutton.draw(rcontext.target);
     }
 };

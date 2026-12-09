@@ -43,7 +43,7 @@ private:
     {
         std::string path;
         LoadPolicy policy = LoadPolicy::Lazy;
-        float local_valume;
+        float local_valume = 100.f;
 
         std::optional<sf::SoundBuffer> buffer;
         std::unique_ptr<sf::Sound> sound;
@@ -51,7 +51,7 @@ private:
         std::size_t references = 0;
     };
 
-    float mastervalume;
+    float mastervalume = 100.f;
 
     std::array<SoundData, SOUND_COUNT> sounds;
 
@@ -93,7 +93,7 @@ private:
         return true;
     }
 
-
+    friend class Game;
     void init()
     {
         #define X(name, file, loadPolicy)                              \
@@ -312,11 +312,10 @@ public:
 
     void setMasterValume(float value)
     {
-        std::clamp(value, 0.f, 100.f);
-        mastervalume = value;
+        mastervalume = std::clamp(value, 0.f, 100.f);
     }
 
-    const float getMasterValume() const
+    float getMasterValume() const
     {
         return mastervalume;
     }
