@@ -16,17 +16,17 @@ private:
     sf::View view;
 
 public:
-    RoomScene()
-      : view({0,0},{RenderSettings::View})
-    {
-
-    }
-
-    void init(GameContext& context) override
+    RoomScene(GameContext& gamecontext, RenderContext& rendercontext)
+      : Scene(gamecontext, rendercontext),
+        view({0,0},{RenderSettings::View})
     {
     }
 
-    void update(GameContext& context) override
+    void init() override
+    {
+    }
+
+    void update() override
     {
         player.update(context,*room);
         room->update(context);
@@ -34,16 +34,16 @@ public:
         updateView();
     }
     
-    void draw(RenderContext& context) override
+    void draw() override
     {
         context.target.setView(view);
 
-        room->drawbeforeobjects(context);
-        player.draw(context);
-        room->drawafterobjects(context);
+        room->drawbeforeobjects(rcontext);
+        player.draw(rcontext);
+        room->drawafterobjects(rcontext);
     }
 
-    void save(GameContext& context) override
+    void save() override
     {
 
     }
