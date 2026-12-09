@@ -1,3 +1,10 @@
+maybe let overlay return an raii handle
+eventmanager
+maybe give more debug info in construction
+
+
+
+
 //next step
 create class SaveSelector : public Scene
 SaveSelector should make you be able to select saves create rename and delete. accessing will put you into The RoomScene initilized from Flags coord and roomid;
