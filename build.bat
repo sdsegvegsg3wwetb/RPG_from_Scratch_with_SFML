@@ -6,7 +6,7 @@ set "PATH=C:\msys64\mingw64\bin;%PATH%"
 
 set "CXXFLAGS=-std=c++20 -Wall -Wextra -g -O0"
 set "INCLUDE=-Iinc"
-set "LIBS=-lsfml-graphics -lsfml-window -lsfml-system"
+set "LIBS=-lsfml-graphics -lsfml-window -lsfml-system -lsfml-audio"
 
 if not exist bin mkdir bin
 
