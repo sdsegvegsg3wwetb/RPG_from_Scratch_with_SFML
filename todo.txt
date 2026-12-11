@@ -1,6 +1,11 @@
+make templated registry aswell as manager
+
+investigate Game init took 106424 us
+
 maybe let overlay return an raii handle
 eventmanager
 maybe give more debug info in construction
+make enums use class names if suited
 
 
 
