@@ -3,55 +3,67 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
-#include "RegistryCacheTemplate.hpp"
+#include <type_traits>
+#include "ResourceTemplates.hpp"
 
-//Testing Definitions Start
+// Testing Definitions Start
+
 struct StaticTile
 {
     int data = 0;
 };
-StaticTile Wall()
+
+inline StaticTile Wall()
 {
     return StaticTile{.data = 1};
-};
-StaticTile Grass()
+}
+
+inline StaticTile Grass()
 {
     return StaticTile{.data = 2};
-};
-StaticTile Static_Water()
+}
+
+inline StaticTile Static_Water()
 {
     return StaticTile{.data = 2};
-};
-StaticTile Shadow()
+}
+
+inline StaticTile Shadow()
 {
     return StaticTile{.data = 2};
-};
-StaticTile Empty_No_Collision()
+}
+
+inline StaticTile Empty_No_Collision()
 {
     return StaticTile{.data = 2};
-};
-StaticTile Empty_Collision()
+}
+
+inline StaticTile Empty_Collision()
 {
     return StaticTile{.data = 2};
-};
+}
 
 class CustomTile
 {
 public:
     virtual ~CustomTile() = default;
 };
+
 class Water : public CustomTile
 {
 
 };
+
 class Chest : public CustomTile
 {
 
 };
 
-//Testing Definitions End
+// Testing Definitions End
 
-//Lists
+
+// Lists
+
 #define TEXTURE_LIST(X) \
     X(Player,     "player.png") \
     X(Tileset,    "tileset.png") \
@@ -72,14 +84,18 @@ class Chest : public CustomTile
 #define CUSTOM_TILE_LIST(X) \
     X(Water) \
     X(Chest)
-    
+
+
 // Enums
+
 DECLARE_RESOURCE_ENUM(TextureID, TEXTURE_LIST)
 DECLARE_RESOURCE_ENUM(StaticTileID, STATIC_TILE_LIST)
 DECLARE_RESOURCE_ENUM(CustomTileID, CUSTOM_TILE_LIST)
 DECLARE_RESOURCE_ENUM(FontID, FONT_LIST)
 
-// Registries
+
+// Registry Meyer-Singletons
+
 class TextureManager
 {
 private:
@@ -95,22 +111,26 @@ private:
 
     void init()
     {
-#define REGISTER_TEXTURE(name, path) \
-        pathRegistry.registerResource( \
-            TextureID::name, assetDirectory + path); \
-        \
-        textureCache.registerResource( \
-            TextureID::name, [this]() -> std::shared_ptr<sf::Texture> \
-            { \
-                auto texture = std::make_shared<sf::Texture>(); \
-                if (!texture->loadFromFile(pathRegistry.get(TextureID::name))) \
-                    throw std::runtime_error("Failed to load texture: " #name); \
-                return texture; \
-            });
+#define REGISTER_TEXTURE_PATH(name, path) \
+        pathRegistry.registerResource(TextureID::name, path);
 
-        TEXTURE_LIST(REGISTER_TEXTURE)
+        TEXTURE_LIST(REGISTER_TEXTURE_PATH)
 
-#undef REGISTER_TEXTURE
+#undef REGISTER_TEXTURE_PATH
+    }
+
+    std::shared_ptr<sf::Texture> initTexture(TextureID id)
+    {
+        auto texture = std::make_shared<sf::Texture>();
+
+        if (!texture->loadFromFile(getPath(id)))
+        {
+            throw std::runtime_error(
+                "Failed to load texture: " + getPath(id)
+            );
+        }
+
+        return texture;
     }
 
 public:
@@ -123,14 +143,17 @@ public:
         return instance;
     }
 
-    std::shared_ptr<sf::Texture> get(TextureID id)
+    std::string getPath(TextureID id) const
     {
-        return textureCache.get(id);
+        return assetDirectory + pathRegistry.get(id);
     }
 
-    const std::string& getPath(TextureID id) const
+    std::shared_ptr<sf::Texture> get(TextureID id)
     {
-        return pathRegistry.get(id);
+        return textureCache.getOrCreate(id, [this, id]()
+        {
+            return initTexture(id);
+        });
     }
 
     void clear(TextureID id)
@@ -202,7 +225,7 @@ public:
 class FontManager
 {
 private:
-    ResourceFactory<FontID, std::string> pathFactory;
+    ResourceRegistry<FontID, std::string> pathRegistry;
     ResourceCache<FontID, sf::Font> fontCache;
 
     std::string assetDirectory = "assets/fonts/";
@@ -214,26 +237,26 @@ private:
 
     void init()
     {
-#define REGISTER_FONT(name, path) \
-        pathFactory.registerResource( \
-            FontID::name, [this]() -> std::shared_ptr<std::string> \
-            { \
-                return std::make_shared<std::string>(assetDirectory + path); \
-            }); \
-        \
-        fontCache.registerResource( \
-            FontID::name, [this]() -> std::shared_ptr<sf::Font> \
-            { \
-                auto font = std::make_shared<sf::Font>(); \
-                auto fontPath = pathFactory.create(FontID::name); \
-                if (!font->openFromFile(*fontPath)) \
-                    throw std::runtime_error("Failed to load font: " #name); \
-                return font; \
-            });
+        // Stage 1: Register paths
+#define REGISTER_FONT_PATH(name, path) \
+        pathRegistry.registerResource(FontID::name, path);
 
-        FONT_LIST(REGISTER_FONT)
+        FONT_LIST(REGISTER_FONT_PATH)
 
-#undef REGISTER_FONT
+#undef REGISTER_FONT_PATH
+    }
+
+    std::shared_ptr<sf::Font> initFont(FontID id)
+    {
+        auto font = std::make_shared<sf::Font>();
+
+        if (!font->openFromFile(getPath(id)))
+        {
+            throw std::runtime_error(
+                "Failed to load font: " + getPath(id)
+            );
+        }
+        return font;
     }
 
 public:
@@ -246,9 +269,17 @@ public:
         return instance;
     }
 
+    std::string getPath(FontID id) const
+    {
+        return assetDirectory + pathRegistry.get(id);
+    }
+
     std::shared_ptr<sf::Font> get(FontID id)
     {
-        return fontCache.get(id);
+        return fontCache.getOrCreate(id, [this, id]()
+        {
+            return initFont(id);
+        });
     }
 
     void clear(FontID id)
@@ -262,6 +293,7 @@ public:
     }
 };
 
+
 // Cleanup
 
 #undef TEXTURE_LIST
@@ -269,10 +301,11 @@ public:
 #undef CUSTOM_TILE_LIST
 #undef FONT_LIST
 
+
 namespace to_main
 {
-    /// @brief First-time initialization
-    volatile void RegistryResources(void)
+    /// @brief First-time initialization of all resource managers.
+    inline void RegistryResources()
     {
         TextureManager::getInstance();
         TileFactory::getInstance();
