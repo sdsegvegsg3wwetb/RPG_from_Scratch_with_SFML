@@ -22,7 +22,7 @@ class SaveSystem;
 class Flags
 {
 private:
-    std::vector<Flag> flags;
+    std::array<Flag,static_cast<size_t>(FlagID::Count)> flags;
 
     bool load(const std::filesystem::path& path);
     bool save(const std::filesystem::path& path) const;

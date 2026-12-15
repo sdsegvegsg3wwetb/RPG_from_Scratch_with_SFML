@@ -1,4 +1,6 @@
+
 #pragma once
+
 #include <SFML/Graphics.hpp>
 #include "Debug.h"
 
@@ -9,7 +11,12 @@ enum class InputAction
     OpenInventory,
     Pause,
     LeftClick,
-    OpenMap
+    OpenMap,
+    Down,
+    Up,
+    Left,
+    Right,
+    Save
 };
 
 struct InputState
@@ -21,6 +28,12 @@ struct InputState
     {
         pressed = isDown && !wasDown;
         wasDown = isDown;
+    }
+
+    void reset()
+    {
+        pressed = false;
+        wasDown = false;
     }
 };
 
@@ -39,6 +52,11 @@ private:
     InputState pause;
     InputState leftClick;
     InputState map;
+    InputState down;
+    InputState up;
+    InputState left;
+    InputState right;
+    InputState save;
 
 public:
     InputManager(
@@ -54,38 +72,68 @@ public:
     {
         m_inputDirection = {0, 0};
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up))
+        // Movement
+        bool upDown =
+            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up);
+
+        bool downDown =
+            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down);
+
+        bool leftDown =
+            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left);
+
+        bool rightDown =
+            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right);
+
+        if (upDown)
             m_inputDirection.y -= 1;
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down))
+        if (downDown)
             m_inputDirection.y += 1;
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+        if (leftDown)
             m_inputDirection.x -= 1;
 
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+        if (rightDown)
             m_inputDirection.x += 1;
 
-        bool eventDown = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space);
-        event.update(eventDown);
+        // Input actions
+        event.update(
+            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Space)
+        );
 
-        bool escapeDown = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Q);
-        escape.update(escapeDown);
+        escape.update(
+            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Q)
+        );
 
-        bool inventoryDown = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::I);
-        inventory.update(inventoryDown);
+        inventory.update(
+            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::I)
+        );
 
-        bool pauseDown = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape);
-        pause.update(pauseDown);
+        pause.update(
+            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Escape)
+        );
 
-        bool mapDown = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::M);
-        map.update(mapDown);
+        map.update(
+            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::M)
+        );
 
-        // Left mouse button
-        bool leftClickDown =
-            sf::Mouse::isButtonPressed(sf::Mouse::Button::Left);
+        save.update(
+            sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S)
+        );
 
-        leftClick.update(leftClickDown);
+        
+
+        up.update(upDown);
+        down.update(downDown);
+        left.update(leftDown);
+        right.update(rightDown);
+
+        leftClick.update(
+            sf::Mouse::isButtonPressed(
+                sf::Mouse::Button::Left
+            )
+        );
 
         // Mouse position in view coordinates
         mousePosition = window.mapPixelToCoords(
@@ -125,6 +173,54 @@ public:
 
             case InputAction::OpenMap:
                 return map.pressed;
+
+            case InputAction::Down:
+                return down.pressed;
+
+            case InputAction::Up:
+                return up.pressed;
+
+            case InputAction::Left:
+                return left.pressed;
+
+            case InputAction::Right:
+                return right.pressed;
+
+            case InputAction::Save:
+                return save.pressed;
+
+            default:
+                return false;
+        }
+    }
+
+    bool isDown(InputAction action) const
+    {
+        switch (action)
+        {
+            case InputAction::Event:
+                return event.wasDown;
+
+            case InputAction::Escape:
+                return escape.wasDown;
+
+            case InputAction::OpenInventory:
+                return inventory.wasDown;
+
+            case InputAction::Pause:
+                return pause.wasDown;
+
+            case InputAction::LeftClick:
+                return leftClick.wasDown;
+
+            case InputAction::OpenMap:
+                return map.wasDown;
+
+            case InputAction::Down:
+                return down.wasDown;
+
+            case InputAction::Up:
+                return up.wasDown;
 
             default:
                 return false;

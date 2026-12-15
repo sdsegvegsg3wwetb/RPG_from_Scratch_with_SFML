@@ -2,9 +2,6 @@
 
 #include "Context.hpp"
 #include <SFML/Graphics.hpp>
-#include "TextureRegistry.hpp"
-//#include "Events.hpp"
-#include "TileConfig.hpp"
 
 class CustomTile
 {

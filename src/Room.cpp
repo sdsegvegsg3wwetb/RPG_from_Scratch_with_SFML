@@ -1,4 +1,3 @@
-
 #include "Room.hpp"
 
 #include <algorithm>
@@ -11,6 +10,8 @@
 #include "RenderSettings.hpp"
 #include <iostream>
 #include "Debug.h"
+#include "ResourceSingletons.hpp"
+#include "TileConfig.hpp"
 
 
 void Room::init(GameContext& context)
@@ -59,14 +60,14 @@ void Room::init(GameContext& context)
     // 4. Create static tiles and collect textures
     Debug::log("[Room::init] Creating static tiles...");
 
-    std::unordered_map<StaticTileID, StaticTileData> static_tile_lookup;
+    std::unordered_map<StaticTileID, std::unique_ptr<StaticTileData>> static_tile_lookup;
     static_tile_lookup.reserve(unique_static_tile_ids.size());
 
     for (const StaticTileID& id : unique_static_tile_ids)
     {
         static_tile_lookup.emplace(
             id,
-            TileRegistry::get().createStatic(id)
+            TileFactory::getInstance().create(id)
         );
     }
 
@@ -77,13 +78,13 @@ void Room::init(GameContext& context)
 
     for (const auto& [id, tile] : static_tile_lookup)
     {
-        for (const TileLayer& layer : tile.render.layers)
+        for (const TileLayer& layer : tile->render.layers)
         {
             needed_textures.insert(layer.texture);
         }
     }
 
-    needed_textures.erase(TextureID::NoTexture);
+    needed_textures.erase(TextureID::None);
 
     // 5. Build texture atlas
     Debug::log("[Room::init] Building texture atlas...");
@@ -108,7 +109,7 @@ void Room::init(GameContext& context)
             static_cast<unsigned int>(rows * tile_size)
         );
 
-        data.texture_atlas->resize(atlas_size);
+        data.texture_atlas.resize(atlas_size);
 
         const sf::Vector2u expected_size{
             TileConfig::AtlasTileSize,
@@ -120,7 +121,7 @@ void Room::init(GameContext& context)
         for (const TextureID& texture_id : needed_textures)
         {
             const auto path =
-                TextureRegistry::get().getTexturePath(texture_id);
+                TextureManager::getInstance().getPath(texture_id);
 
             sf::Image image;
 
@@ -128,11 +129,11 @@ void Room::init(GameContext& context)
             {
                 std::cerr
                     << "[Room::init] Warning: Failed to load texture: "
-                    << path.string()
+                    << path
                     << ". Loading fallback texture.\n";
                 if (!image.loadFromFile("../assets/textures/error.png"))
                     throw std::runtime_error(
-                        "[Room::init] Failed to load texture " + path.string() + " and fallback texture"
+                        "[Room::init] Failed to load texture " + path + " and fallback texture"
                     );
             }
 
@@ -140,7 +141,7 @@ void Room::init(GameContext& context)
             {
                 std::cerr
                     << "[Room::init] Warning: Resizing texture: "
-                    << path.string()
+                    << path
                     << " from "
                     << image.getSize().x << "x" << image.getSize().y
                     << " to "
@@ -170,7 +171,7 @@ void Room::init(GameContext& context)
                 image = std::move(resized);
             }
 
-            data.texture_atlas->update(image, atlas_position);
+            data.texture_atlas.update(image, atlas_position);
 
             atlas_lookup.emplace(
                 texture_id,
@@ -202,7 +203,7 @@ void Room::init(GameContext& context)
     {
         static_index_lookup.emplace(id, index);
 
-        data.runtime_tiles.push_back(std::move(tile.runtime));
+        data.runtime_tiles.push_back(std::move(tile->runtime));
 
         ++index;
     }
@@ -228,7 +229,7 @@ void Room::init(GameContext& context)
         custom_index_lookup.emplace(id, index);
 
         data.custom_tiles.push_back(
-            TileRegistry::get().createCustom(id)
+            TileFactory::getInstance().create(id)
         );
 
         data.custom_tiles.back()->init(context);
@@ -259,15 +260,17 @@ void Room::init(GameContext& context)
     if (init_data->particle_data)
     {
         auto* overlay = context.overlay.get<ParticleOverlay>();
-
-        overlay->set(*init_data->particle_data);
-        overlay->setActive(true);
+        if (overlay)
+        {
+            overlay->set(*init_data->particle_data);
+            overlay->setActive(true);
+        }
     }
 
     // 9. Load background texture
     Debug::log("[Room::init] Loading background texture...");
 
-    if (init_data->background_texture != TextureID::NoTexture)
+    if (init_data->background_texture != TextureID::None)
     {
         auto it = std::make_unique<RenderObject>
         (init_data->background_texture);
@@ -300,11 +303,11 @@ void Room::init(GameContext& context)
             const StaticTileID id =
                 init_data->static_tile_ids[cell_index];
 
-            const StaticTileData& tile = static_tile_lookup.at(id);
+            const std::unique_ptr<StaticTileData>& tile = static_tile_lookup.at(id);
 
-            for (const TileLayer& layer : tile.render.layers)
+            for (const TileLayer& layer : tile->render.layers)
             {
-                if (layer.texture == TextureID::NoTexture)
+                if (layer.texture == TextureID::None)
                     continue;
 
                 sf::VertexArray* target = nullptr;
@@ -419,11 +422,19 @@ void Room::drawbeforeobjects(RenderContext& context)
 
 void Room::onInteract(GameContext& context, const sf::Vector2i& pos)
 {
-    Debug::log("[Room::onInteract] Interacted with: ", pos.x, ", ", pos.y);
+    if (!context.input.wasPressed(InputAction::Event))
+    {
+        return;
+    }
     if (inRoom(pos))
     {
         const std::size_t index = VectortoIndex(pos);
         const uint16_t id = data.custom_tile_indices[index];
+        if (id == std::numeric_limits<uint16_t>::max())
+        {
+            return;
+        }
+        Debug::log("[Room::onInteract] Interacted with: ", pos.x, ", ", pos.y);
         data.custom_tiles[id]->onInteract(context);
     }
 }
@@ -494,3 +505,56 @@ bool Room::inRoom(const sf::Vector2i& pos) const
 {return pos.x >= 0 && pos.y >= 0 && pos.x < data.room_size.x && pos.y < data.room_size.y;}
 std::size_t Room::VectortoIndex(const sf::Vector2i& pos) const
 {return pos.y*data.room_size.x + pos.x;}
+
+
+
+
+std::unique_ptr<RoomData> createForestRoom()
+{
+    auto room = std::make_unique<RoomData>();
+
+    room->room_size = {15, 12};
+    room->zoom = {1.0f, 1.0f};
+    room->camera_bounds = {{-1,-1},{17,14}};
+
+    room->static_tile_ids.resize(15 * 12, StaticTileID::Grass);
+    room->custom_tile_ids.resize(15 * 12, CustomTileID::None);
+
+    // Lake
+    const std::vector<sf::Vector2i> lake = {
+        {6, 3}, {7, 3}, {8, 3},
+        {5, 4}, {6, 4}, {7, 4}, {8, 4}, {9, 4},
+        {5, 5}, {6, 5}, {7, 5}, {8, 5}, {9, 5},
+        {6, 6}, {7, 6}, {8, 6}, {9, 6},
+        {7, 7}, {8, 7}
+    };
+
+    for (const auto& tile : lake)
+        room->custom_tile_ids[tile.y * 15 + tile.x] = CustomTileID::Water;
+
+    // Shoreline
+    const std::vector<sf::Vector2i> shore = {
+        {6, 2}, {7, 2}, {8, 2},
+        {4, 4}, {4, 5}, {5, 3},
+        {10, 4}, {10, 5}, {9, 3},
+        {5, 6}, {6, 7}, {9, 7},
+        {7, 8}, {8, 8}
+    };
+
+    for (const auto& tile : shore)
+        room->static_tile_ids[tile.y * 15 + tile.x] = StaticTileID::Stone;
+
+    room->static_tile_ids[14] = StaticTileID::EmptyCol;
+    room->static_tile_ids[165] = StaticTileID::EmptyCol;
+    room->static_tile_ids[179] = StaticTileID::EmptyCol;
+
+    room->particle_data = {
+        TextureID::Snowflake,
+        50,
+        sf::Vector2f{1.f, 3.f}
+    };
+
+    room->background_texture = TextureID::Background;
+
+    return room;
+}

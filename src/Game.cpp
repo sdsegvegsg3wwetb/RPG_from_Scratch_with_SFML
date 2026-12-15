@@ -28,7 +28,7 @@ void Game::init()
 {
     sf::Clock clock;
     //Registration and gamecontextinit
-    RegistryInitializer::init();
+    to_main::RegistryResources();
     sounds.init();
     if (!saves.init())
     {
@@ -39,10 +39,10 @@ void Game::init()
     OverlayRuleset gameplayRules;
     //OverlayRule{TYPE: OverlayType::Pause, CONSTRUCTED: true, ALLOWED: true}
     gameplayRules.add(OverlayType::Pause, true, true);
-    gameplayRules.add(OverlayType::Inventory, false, true);
-    gameplayRules.add(OverlayType::Map, false, true);
-    gameplayRules.add(OverlayType::Dialog, false, true);
-    gameplayRules.add(OverlayType::Particle, true, true);
+    gameplayRules.add(OverlayType::Inventory, false, false);
+    gameplayRules.add(OverlayType::Map, false, false);
+    gameplayRules.add(OverlayType::Dialog, false, false);
+    gameplayRules.add(OverlayType::Particle, false, false);
 
     overlay.applyRuleset(gameplayRules);
     //Testing
@@ -102,8 +102,8 @@ void Game::update()
 
 void Game::render()
 {
-    window.clear(sf::Color::Magenta);
-    rendertexture.clear(sf::Color::Blue);
+    window.clear(sf::Color::Black);
+    rendertexture.clear(sf::Color::Black);
 
     scenes.draw();
     rendertexture.display();

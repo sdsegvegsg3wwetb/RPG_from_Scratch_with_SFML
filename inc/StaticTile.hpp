@@ -2,11 +2,11 @@
 #include <utility>
 #include <vector>
 #include <stdint.h>
-#include "TextureID.hpp"
+#include "ResourceIDs.hpp"
 
 namespace StaticTileDefaultConstructionValues
 {
-    constexpr TextureID Texture = TextureID::NoTexture;
+    constexpr TextureID Texture = TextureID::None;
     constexpr uint8_t Opacity = 255;
     constexpr int Position = 1;
     constexpr bool Collision = false;

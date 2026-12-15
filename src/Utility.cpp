@@ -1,4 +1,3 @@
-
 #include "Utility.hpp"
 
 #include <algorithm>
@@ -67,14 +66,19 @@ void NineSlice::updateVertices()
             {
                 vertices[index].position = positions[i] + position;
                 vertices[index].texCoords = texCoords[i];
+
                 ++index;
             }
         }
     }
 }
 
-NineSlice::NineSlice(TextureID id, float sliceSize, float textureSize)
-    : texture(TextureRegistry::get().getTexture(id)),
+NineSlice::NineSlice(
+    TextureID id,
+    float sliceSize,
+    float textureSize
+)
+    : texture(TextureManager::getInstance().get(id)),
       SliceSize(
           sliceSize > 0.f
               ? sliceSize
@@ -101,6 +105,14 @@ void NineSlice::setPosition(sf::Vector2f newPosition)
 {
     position = newPosition;
     updateVertices();
+}
+
+void NineSlice::setColor(sf::Color color)
+{
+    tint = color;
+
+    for (std::size_t i = 0; i < vertices.getVertexCount(); ++i)
+        vertices[i].color = tint;
 }
 
 sf::Vector2f NineSlice::getSize() const
@@ -130,7 +142,6 @@ void NineSlice::draw(
     target.draw(vertices, states);
 }
 
-
 // TextField
 TextField::TextField(
     TextureID id,
@@ -138,11 +149,12 @@ TextField::TextField(
     unsigned int characterSize,
     float SliceSize,
     float TextureSize
-    )
-    : NineSlice(id,SliceSize,TextureSize),
+)
+    : NineSlice(id, SliceSize, TextureSize),
       text(font)
 {
     text.setCharacterSize(characterSize);
+    applyVisualState();
 }
 
 void TextField::updateTextPosition()
@@ -151,7 +163,6 @@ void TextField::updateTextPosition()
     auto size = getSize();
     auto position = getPosition();
 
-    // Remove glyph offset from the text bounds.
     text.setOrigin(bounds.position);
 
     sf::Vector2f textPosition;
@@ -245,10 +256,8 @@ void TextField::wrapText()
 
     wrapped += currentLine;
 
-    // Store the complete wrapped text separately.
     wrappedString = sf::String(wrapped);
 
-    // Keep the current reveal position valid after rewrapping.
     visibleCharacters = std::min(
         visibleCharacters,
         wrappedString.getSize()
@@ -272,10 +281,9 @@ void TextField::applyVisibleText()
     updateTextPosition();
 }
 
-// --------------------------------------------------
-// Text and layout
-// --------------------------------------------------
 
+
+// Layout
 void TextField::setAlignment(AlignmentMode mode)
 {
     alignment = mode;
@@ -291,7 +299,6 @@ void TextField::setString(const std::string& string)
 {
     originalString = string;
 
-    // Start the typewriter effect from the beginning.
     visibleCharacters = 0;
     typewriterTimer = 0.f;
 
@@ -332,10 +339,61 @@ void TextField::setPosition(sf::Vector2f position)
     updateTextPosition();
 }
 
-// --------------------------------------------------
-// Typewriter effect
-// --------------------------------------------------
+// Visual states
+void TextField::setVisualState(VisualState state)
+{
+    if (visualState == state)
+        return;
 
+    visualState = state;
+    applyVisualState();
+}
+
+TextField::VisualState TextField::getVisualState() const
+{
+    return visualState;
+}
+
+void TextField::setStyle(const Style& newStyle)
+{
+    style = newStyle;
+    applyVisualState();
+}
+
+const TextField::Style& TextField::getStyle() const
+{
+    return style;
+}
+
+void TextField::applyVisualState()
+{
+    switch (visualState)
+    {
+        case VisualState::Normal:
+        {
+            text.setFillColor(style.normalText);
+            setColor(style.normalTint);
+            break;
+        }
+
+        case VisualState::Selected:
+        {
+            text.setFillColor(style.selectedText);
+            setColor(style.selectedTint);
+            break;
+        }
+
+        case VisualState::Disabled:
+        {
+            text.setFillColor(style.disabledText);
+            setColor(style.disabledTint);
+            break;
+        }
+    }
+}
+
+
+// Typewriter effect
 void TextField::setTypewriterEnabled(bool enabled)
 {
     typewriterEnabled = enabled;
@@ -390,10 +448,79 @@ void TextField::update()
     applyVisibleText();
 }
 
-// --------------------------------------------------
-// Drawing
-// --------------------------------------------------
 
+    void TextField::setPreset(Preset preset)
+    {
+        Style newStyle;
+
+        switch (preset)
+        {
+        case Preset::Default:
+            newStyle.normalText = sf::Color::White;
+            newStyle.selectedText = sf::Color::Yellow;
+            newStyle.disabledText = sf::Color(120, 120, 120);
+
+            newStyle.normalTint = sf::Color::White;
+            newStyle.selectedTint = sf::Color(255, 255, 255);
+            newStyle.disabledTint = sf::Color(100, 100, 100);
+            break;
+
+        case Preset::Retro:
+            newStyle.normalText = sf::Color(230, 220, 180);
+            newStyle.selectedText = sf::Color(255, 210, 80);
+            newStyle.disabledText = sf::Color(100, 95, 80);
+
+            newStyle.normalTint = sf::Color(180, 160, 110);
+            newStyle.selectedTint = sf::Color(255, 220, 120);
+            newStyle.disabledTint = sf::Color(100, 100, 100);
+            break;
+
+        case Preset::Selected:
+            newStyle.normalText = sf::Color::White;
+            newStyle.selectedText = sf::Color::Yellow;
+            newStyle.disabledText = sf::Color(120, 120, 120);
+
+            newStyle.normalTint = sf::Color(255, 255, 255);
+            newStyle.selectedTint = sf::Color(255, 220, 100);
+            newStyle.disabledTint = sf::Color(100, 100, 100);
+            break;
+
+        case Preset::Disabled:
+            newStyle.normalText = sf::Color(120, 120, 120);
+            newStyle.selectedText = sf::Color(120, 120, 120);
+            newStyle.disabledText = sf::Color(120, 120, 120);
+
+            newStyle.normalTint = sf::Color(100, 100, 100);
+            newStyle.selectedTint = sf::Color(100, 100, 100);
+            newStyle.disabledTint = sf::Color(100, 100, 100);
+            break;
+
+        case Preset::Danger:
+            newStyle.normalText = sf::Color(255, 130, 130);
+            newStyle.selectedText = sf::Color(255, 70, 70);
+            newStyle.disabledText = sf::Color(120, 80, 80);
+
+            newStyle.normalTint = sf::Color(200, 120, 120);
+            newStyle.selectedTint = sf::Color(255, 150, 150);
+            newStyle.disabledTint = sf::Color(100, 100, 100);
+            break;
+
+        case Preset::Success:
+            newStyle.normalText = sf::Color(150, 230, 150);
+            newStyle.selectedText = sf::Color(100, 255, 100);
+            newStyle.disabledText = sf::Color(100, 120, 100);
+
+            newStyle.normalTint = sf::Color(150, 200, 150);
+            newStyle.selectedTint = sf::Color(180, 255, 180);
+            newStyle.disabledTint = sf::Color(100, 100, 100);
+            break;
+        }
+
+    setStyle(newStyle);
+}
+
+
+// Drawing
 void TextField::draw(
     sf::RenderTarget& target,
     sf::RenderStates states

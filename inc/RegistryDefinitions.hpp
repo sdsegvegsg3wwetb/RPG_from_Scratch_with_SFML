@@ -1,17 +1,16 @@
 #pragma once
 
-#define STATIC_TILE_LIST \
-    X(Grass, GrassData) \
-    X(Stone, StoneData) \
-    X(EmptyCol, EmptyColData)
+#define STATIC_TILE_LIST(X) \
+    X(Grass) \
+    X(Stone) \
+    X(EmptyCol)
 
-#define CUSTOM_TILE_LIST \
-    X(Water, WaterTile) \
-    X(Chest, ChestTile)
+#define CUSTOM_TILE_LIST(X) \
+    X(Water) \
+    X(Chest)
 
-#define STD_PATH "../assets/std/"
 
-#define TEXTURE_LIST \
+#define TEXTURE_LIST(X) \
     X(Grass,            "std/grass.png") \
     X(Stone,             "std/wall.png") \
     X(WaterAnimation,   "animations/water.png") \
@@ -22,3 +21,13 @@
     X(Background,         "backgrounds/std_background.png") \
     X(NineSlice,          "std/NineSlice.png") \
     X(NineSliceButton,     "std/NineSliceButton.png")
+
+#define FONT_LIST(X) \
+    X(Calibri, "calibri.ttf")
+
+#define SCENE_LIST(X) \
+    X(StartScene)     \
+    X(RoomScene)      \
+    X(SaveSelectorScene)
+    
+

@@ -1,6 +1,7 @@
+#pragma once
 #include "../CustomTile.hpp"
 
-class ChestTile : public CustomTile
+class Chest : public CustomTile
 {
 
 };

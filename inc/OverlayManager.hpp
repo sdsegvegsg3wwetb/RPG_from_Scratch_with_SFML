@@ -11,7 +11,7 @@
 #include <type_traits>
 #include <vector>
 
-#include "TextureID.hpp"
+#include "ResourceSingletons.hpp"
 
 // Forward declarations.
 class GameContext;
@@ -73,7 +73,7 @@ public:
 
 struct ParticleData
 {
-    TextureID texture{TextureID::NoTexture};
+    TextureID texture{TextureID::None};
     int count{10};
     sf::Vector2f directional_speed{0.f, 1.f};
     std::uint8_t opacity = 255;

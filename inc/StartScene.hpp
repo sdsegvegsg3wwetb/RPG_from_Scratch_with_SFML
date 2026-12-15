@@ -3,8 +3,7 @@
 #include "Utility.hpp"
 #include <SFML/Graphics.hpp>
 #include "Context.hpp"
-#include "TextureID.hpp"
-#include "TextureRegistry.hpp"
+#include "ResourceSingletons.hpp"
 #include "RenderSettings.hpp"
 #include "Debug.h"
 #include <cstdlib>
@@ -21,8 +20,6 @@ private:
 
     std::shared_ptr<sf::Texture> background_texture;
     sf::RectangleShape background;
-    int existing_saves_count;
-    std::vector<TextField> saves;
 
     SoundPlayer::LoadedSound button_sound;
     SoundPlayer::LoadedSound background_sound;
@@ -37,10 +34,9 @@ public:
         settingsbutton(TextureID::NineSliceButton, font),
         closebutton(TextureID::NineSliceButton, font),
         continuebutton(TextureID::NineSliceButton, font),
-        background_texture(TextureRegistry::get().getTexture(TextureID::Background))
+        background_texture(TextureManager::getInstance().get(TextureID::Background))
     {
         background.setTexture(background_texture.get());
-        Debug::log("[StartScene] Background texture assigned.");
 
         sf::Vector2f size{600.f,30.f};
         TextField::AlignmentMode alignment = TextField::AlignmentMode::middle;
@@ -71,20 +67,6 @@ public:
         background_sound.play();
     }
 
-    void init() override
-    {
-        context.target.setView(
-            sf::View{
-                sf::FloatRect{
-                    {0.f, 0.f},
-                    RenderSettings::View
-                }
-            }
-        );
-
-        context.sound.preload(SoundID::Button);
-    }
-
     void update() override
     {
         auto mouse_pos = context.input.getMousePos();
@@ -98,7 +80,7 @@ public:
         else if (loadsavesbutton.contains(mouse_pos) && confirm)
         {
             button_sound.play();
-            //context.events.emmit(RequestSceneSwitch{SceneID::LoadSaveSceen});
+            context.events.publish(SceneSwitchRequest{SceneID::SaveSelectorScene});
         }
         else if (settingsbutton.contains(mouse_pos) && confirm)
         {
@@ -109,7 +91,7 @@ public:
         {
             button_sound.play();
             context.saves.loadCurrentSave();
-            //context.events.emmit(RequestSceneSwitch{SceneID::RoomScene})
+            context.events.publish(SceneSwitchRequest{SceneID::RoomScene});
         }
     }
     void draw() override

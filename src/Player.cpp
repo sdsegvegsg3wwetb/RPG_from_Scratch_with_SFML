@@ -1,10 +1,9 @@
 #include "Player.hpp"
-#include "TextureRegistry.hpp"
-#include "TextureID.hpp"
+#include "ResourceSingletons.hpp"
 #include "TileConfig.hpp"
 
 Player::Player()
-    : texture(TextureRegistry::get().getTexturePath(TextureID::PlayerTexture)),
+    : texture(TextureManager::getInstance().getPath(TextureID::PlayerTexture)),
       sprite(texture)
 {
     sprite.setPosition(position);
@@ -30,8 +29,8 @@ void Player::update(GameContext& context, Room& room)
         };
 
         move(room, movement);
-
         updateTexture();
+
         tile_position = {static_cast<int>((position.x + 32.f) / TileConfig::TileSize),
         static_cast<int>((position.y + 32.f) / TileConfig::TileSize)};
     }
@@ -63,13 +62,16 @@ void Player::move(Room& room, sf::Vector2f movement)
 }
 
 void Player::updateTexture()
-{
-    sprite.setTextureRect(sf::IntRect{
-        {
-            looking_direction.x == 1 ? TileConfig::TileSize : 0,
-            looking_direction.y == 1 ? TileConfig::TileSize : 0
-        },
-        {TileConfig::TileSize, TileConfig::TileSize}
+    {
+    const int x = looking_direction.x != 0
+        ? (looking_direction.x == 1 ? 0 : 1)
+        : (looking_direction.y == 1 ? 1 : 0);
+
+    const int y = looking_direction.x != 0 ? 0 : 1;
+
+    sprite.setTextureRect({
+        {x * TileConfig::AtlasTileSize, y * TileConfig::AtlasTileSize},
+        {TileConfig::AtlasTileSize, TileConfig::AtlasTileSize}
     });
 }
 

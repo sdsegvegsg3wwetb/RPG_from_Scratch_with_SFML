@@ -3,7 +3,6 @@
 #include "Context.hpp"
 #include "Scene.hpp"
 #include "iostream"
-#include "RegistryInitializer.hpp"
 #include "OverlayManager.hpp"
 #include <optional>
 #include "SceneManager.hpp"

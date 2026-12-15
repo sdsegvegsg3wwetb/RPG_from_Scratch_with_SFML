@@ -20,14 +20,42 @@ public:
       : Scene(gamecontext, rendercontext),
         view({0,0},{RenderSettings::View})
     {
+        OverlayRuleset gameplayRules;
+        //OverlayRule{TYPE: OverlayType::Pause, CONSTRUCTED: true, ALLOWED: true}
+        gameplayRules.add(OverlayType::Pause, true, true);
+        gameplayRules.add(OverlayType::Inventory, false, true);
+        gameplayRules.add(OverlayType::Map, false, true);
+        gameplayRules.add(OverlayType::Dialog, false, true);
+        gameplayRules.add(OverlayType::Particle, true, true);
+        context.overlay.applyRuleset(gameplayRules);
     }
 
     void init() override
     {
+        room = std::make_unique<Forest>();
+        room->init(context);
+        player.setPosition(
+        sf::Vector2i{context.saves.getFlag(FlagID::PlayerX),
+            context.saves.getFlag(FlagID::PlayerY)}
+        );
+        updateView();
+    }
+
+    void save() override
+    {
+        auto playerpos = player.getTilePos();
+        sf::Vector2<Flag> playerflags = {
+        static_cast<Flag>(playerpos.x), static_cast<Flag>(playerpos.y)};
+        context.saves.setFlag(FlagID::PlayerX, playerflags.x);
+        context.saves.setFlag(FlagID::PlayerY, playerflags.y);
     }
 
     void update() override
     {
+        if (context.input.wasPressed(InputAction::Save))
+        {
+            context.events.publish(SceneSwitchRequest{SceneID::SaveSelectorScene});
+        }
         player.update(context,*room);
         room->update(context);
 
@@ -36,16 +64,11 @@ public:
     
     void draw() override
     {
-        context.target.setView(view);
+        rcontext.target.setView(view);
 
         room->drawbeforeobjects(rcontext);
         player.draw(rcontext);
         room->drawafterobjects(rcontext);
-    }
-
-    void save() override
-    {
-
     }
 
 private:

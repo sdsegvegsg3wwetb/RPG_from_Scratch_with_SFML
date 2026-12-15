@@ -9,9 +9,8 @@
 
 #include <SFML/Graphics.hpp>
 
-#include "TextureRegistry.hpp"
+#include "RegistrySingletons.hpp"
 #include "Utility.hpp"
-#include "TextureID.hpp"
 #include "Context.hpp"
 
 class GameContext;
@@ -126,7 +125,7 @@ private:
 public:
     PauseUI()
         : Overlay(true),
-          overlaytex(TextureRegistry::get().getTexture(TextureID::PauseUIT)),
+          overlaytex(TextureManager::getInstance().get(TextureID::PauseUIT)),
           sprite(*overlaytex),
           background(size)
     {

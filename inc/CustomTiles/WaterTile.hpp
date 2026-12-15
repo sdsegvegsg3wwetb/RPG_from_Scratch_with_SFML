@@ -1,10 +1,11 @@
+#pragma once
 #include "FourCycleAnimation.hpp"
 
-class WaterTile : public FourCycleAnimation
+class Water : public FourCycleAnimation
 {
 public:
-    WaterTile()
-      :FourCycleAnimation(TextureID::WaterAnimation)
+  Water()
+    : FourCycleAnimation(TextureID::WaterAnimation)
     {
 
     }

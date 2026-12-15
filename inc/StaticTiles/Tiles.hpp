@@ -1,7 +1,6 @@
 #pragma once
 
 #include "../StaticTile.hpp"
-#include "../TextureID.hpp"
 
 #define MAKE_SIMPLE_TILE(texture_id) \
     StaticTileData{                  \
@@ -32,19 +31,19 @@
     }
 
 
-inline StaticTileData EmptyColData()
+inline StaticTileData EmptyCol()
 {
     return StaticTileData{
         {},{RuntimeData{true}}
     };
 }
 
-inline StaticTileData GrassData()
+inline StaticTileData Grass()
 {
     return MAKE_SIMPLE_TILE(TextureID::Grass);
 }
 
-inline StaticTileData StoneData()
+inline StaticTileData Stone()
 {
     return MAKE_SIMPLE_COL_TILE(TextureID::Stone);
 }

@@ -6,14 +6,12 @@
 
 #include "Context.hpp"
 #include "RenderSettings.hpp"
-#include "TextureRegistry.hpp"
+#include "ResourceSingletons.hpp"
 
-// ============================================================
 // PAUSE UI
-// ============================================================
 
 PauseUI::PauseUI()
-    : overlaytex(TextureRegistry::get().getTexture(TextureID::PauseUIT)),
+    : overlaytex(TextureManager::getInstance().get(TextureID::PauseUIT)),
       sprite(*overlaytex),
       background(RenderSettings::View)
 {
@@ -30,9 +28,7 @@ void PauseUI::draw(RenderContext& context)
 }
 
 
-// ============================================================
 // PARTICLE OVERLAY
-// ============================================================
 
 ParticleOverlay::ParticleOverlay()
 {
@@ -42,7 +38,7 @@ ParticleOverlay::ParticleOverlay()
 
 void ParticleOverlay::set(const ParticleData newData)
 {
-    if (newData.texture == TextureID::NoTexture)
+    if (newData.texture == TextureID::None)
         throw std::runtime_error(
             "ParticleOverlay requires a texture");
 
@@ -52,7 +48,7 @@ void ParticleOverlay::set(const ParticleData newData)
 
     data = newData;
 
-    texture = TextureRegistry::get().getTexture(data.texture);
+    texture = TextureManager::getInstance().get(data.texture);
 
     if (!texture)
         throw std::runtime_error(
@@ -116,9 +112,7 @@ void ParticleOverlay::draw(RenderContext& context)
 }
 
 
-// ------------------------------------------------------------
 // PARTICLE VERTEX GENERATION
-// ------------------------------------------------------------
 
 void ParticleOverlay::updateVertexArray()
 {
