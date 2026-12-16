@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <SFML/Graphics.hpp>
@@ -12,6 +11,8 @@
 #include <vector>
 
 #include "ResourceSingletons.hpp"
+#include "ResourceIDs.hpp"
+#include "Utility.hpp"
 
 // Forward declarations.
 class GameContext;
@@ -22,7 +23,9 @@ struct RenderContext;
     X(Particle, ParticleOverlay) \
     X(Inventory, InventoryUI) \
     X(Map, MapUI) \
-    X(Pause, PauseUI)
+    X(Pause, PauseUI) \
+    X(Navigator, NavigatorUI)
+
 
 #define ENUM_ENTRY(name, className) name,
 
@@ -116,6 +119,67 @@ class InventoryUI : public Overlay
 
 class MapUI : public Overlay
 {};
+
+class NavigatorUI : public Overlay
+{
+private:
+    sf::Font font;
+
+    enum class MenuOptions : std::uint8_t
+    {
+    Return,
+    StartMenu,
+    Settings,
+    SavesBrowser,
+    QuitDontSave,
+    QuitAndSave,
+    Count
+    };
+
+    static constexpr std::size_t SIZE =
+        static_cast<std::size_t>(MenuOptions::Count);
+
+    std::array<TextField, SIZE> menuOptions;
+
+    std::array<std::string, SIZE> menuStrings{
+        "Return",
+        "Start Menu",
+        "Settings",
+        "Save Browser",
+        "Quit Without Saving",
+        "Quit And Save"
+    };
+
+    // Currently selected entry
+    std::size_t selectedIndex = 0;
+
+    // Layout
+    float startX = 100.0f;
+    float startY = 100.0f;
+    float spacing = 80.0f;
+
+    // Navigation
+    void moveUp();
+    void moveDown();
+
+    void moveLeft();
+    void moveRight();
+
+    void updateSelection();
+
+    void select(GameContext& context);
+
+    static constexpr std::size_t index(MenuOptions option)
+    {
+        return static_cast<std::size_t>(option);
+    }
+
+public:
+    NavigatorUI();
+
+    void update(GameContext& context) override;
+    void draw(RenderContext& context) override;
+};
 
 
 struct OverlayRule

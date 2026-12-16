@@ -1,4 +1,3 @@
-
 #include "OverlayManager.hpp"
 
 #include <cmath>
@@ -7,6 +6,7 @@
 #include "Context.hpp"
 #include "RenderSettings.hpp"
 #include "ResourceSingletons.hpp"
+#include "Debug.h"
 
 // PAUSE UI
 
@@ -186,4 +186,118 @@ sf::Vector2f ParticleOverlay::generateSpawn()
         distX(gen),
         dir.y > 0.f ? 0.f : RenderSettings::View.y
     };
+}
+
+
+void NavigatorUI::moveUp()
+{
+    selectedIndex = (selectedIndex + SIZE - 1) % SIZE;
+    updateSelection();
+}
+
+void NavigatorUI::moveDown()
+{
+    selectedIndex = (selectedIndex + 1) % SIZE;
+    updateSelection();
+}
+
+void NavigatorUI::updateSelection()
+{
+    for (std::size_t i = 0; i < SIZE; ++i)
+    {
+        if (i == selectedIndex)
+        {
+            menuOptions[i].setVisualState(TextField::VisualState::Selected);
+        }
+        else
+        {
+            menuOptions[i].setVisualState(TextField::VisualState::Normal);
+        }
+    }
+}
+
+void NavigatorUI::select(GameContext& context)
+{
+    switch (static_cast<MenuOptions>(selectedIndex))
+    {
+        case MenuOptions::Return:
+            this->setActive(false);
+            break;
+
+        case MenuOptions::StartMenu:
+            context.events.publish(SceneSwitchRequest{SceneID::StartScene});
+            break;
+
+        case MenuOptions::Settings:
+            //not implemented yet
+            break;
+
+        case MenuOptions::SavesBrowser:
+            context.events.publish(SceneSwitchRequest{SceneID::SaveSelectorScene});
+            break;
+
+        case MenuOptions::QuitDontSave:
+            //quit not implemented yet
+            RequestClosing::Request = true;
+            break;
+
+        case MenuOptions::QuitAndSave:
+            //quit not implemented yet
+            context.events.publish(SaveGameRequest{});
+            RequestClosing::Request = true;
+            break;
+
+        case MenuOptions::Count:
+            break;
+    }
+}
+
+
+NavigatorUI::NavigatorUI()
+    : font("../assets/fonts/calibri.ttf"),
+      menuOptions{
+            TextField(TextureID::NineSliceButton,font),
+            TextField(TextureID::NineSliceButton,font),
+            TextField(TextureID::NineSliceButton,font),
+            TextField(TextureID::NineSliceButton,font),
+            TextField(TextureID::NineSliceButton,font),
+            TextField(TextureID::NineSliceButton,font)
+    }
+{
+    pauseWorld = true;
+    for (std::size_t i = 0; i < SIZE; ++i)
+    {
+        auto& it = menuOptions[i];
+        it.setAlignment(TextField::AlignmentMode::middle);
+        it.setPosition({startX,i*spacing + startY});
+        it.setSize({600.f,50.f});
+        it.setCharacterSize(20);
+        it.setPreset(TextField::Preset::Retro);
+        it.setString(menuStrings[i]);
+    }
+
+    updateSelection();
+}
+
+void NavigatorUI::update(GameContext& context)
+{
+    if (context.input.wasPressed(InputAction::Event))
+    {
+        select(context);
+    }
+    if (context.input.wasPressed(InputAction::Down))
+    {
+        moveDown();
+    }
+    if (context.input.wasPressed(InputAction::Up))
+    {
+        moveUp();
+    }
+}
+void NavigatorUI::draw(RenderContext& context)
+{
+    for (auto& option : menuOptions)
+    {
+        option.draw(context.target);
+    }
 }
