@@ -32,7 +32,7 @@ struct RoomData
     std::vector<StaticTileID> static_tile_ids; //may not contain 0
     std::vector<CustomTileID> custom_tile_ids; // may contain CustomTileID::None
 
-    sf::Vector2f zoom = {1.0f,1.0f};
+    float zoom = 1.0f;
     sf::Vector2i room_size = {0,0};          //Match StaticTileIDs;
     sf::IntRect camera_bounds = {{0,0},{room_size}};   //If the map should be bigger than the tiles add here
 
@@ -66,7 +66,7 @@ struct RoomRuntimeData
     std::vector<std::unique_ptr<CustomTile>> custom_tiles;
 
     // Room properties
-    sf::Vector2f zoom;
+    float zoom;
     sf::Vector2i room_size;
     sf::IntRect camera_bounds;
 
@@ -91,6 +91,7 @@ public:
     virtual void init(GameContext& context);                            //transforming init data into runtime data, settup
     virtual void onInteract(GameContext& context, const sf::Vector2i& tile);  //calling onInteract on the requested tile
     virtual void update(GameContext& context);                          //updating the room dt = const 1/60s
+    virtual void save(GameContext& context) {}
     virtual void drawbeforeobjects(RenderContext& context);             //Drawing everything before "alive" objects are being drawn
     virtual void drawafterobjects(RenderContext& context);              //Drawing after
 
@@ -103,8 +104,8 @@ public:
     sf::IntRect getCameraBounds() const;
     const sf::IntRect& getCameraBoundsPtr() const;
     sf::FloatRect getCameraBoundsFloat() const;
-    sf::Vector2f getZoom() const;
-    const sf::Vector2f& getZoomPtr() const;
+    float getZoom() const;
+    const float& getZoomPtr() const;
 
 
 private:
@@ -113,13 +114,23 @@ private:
     std::size_t VectortoIndex(const sf::Vector2i& pos) const;
 };
 
-std::unique_ptr<RoomData> createForestRoom();
+std::unique_ptr<RoomData> createCoastRoom();
+std::unique_ptr<RoomData> createMeadowRoom();
 
-class Forest : public Room
+class Meadow : public Room
 {
 public:
-    Forest()
-        : Room(createForestRoom())
+    Meadow()
+        : Room(createMeadowRoom())
+    {
+    }
+};
+
+class Coast : public Room
+{
+public:
+    Coast()
+        : Room(createCoastRoom())
     {
     }
 };

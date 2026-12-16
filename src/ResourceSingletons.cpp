@@ -12,6 +12,7 @@
 #include "ResourceIDs.hpp"
 #include "ResourceSingletons.hpp"
 #include "Debug.h"
+#include "Room.hpp"
 
 // Registry Meyer-Singletons
 
@@ -160,6 +161,29 @@ void FontManager::clearCache()
 }
 
 
+RoomFactory::RoomFactory()
+{
+    init();
+}
+
+void RoomFactory::init()
+{
+    #define REGISTER_ROOM(name) \
+    roomFactory.registerResource( \
+        RoomID::name, []() -> std::unique_ptr<Room> \
+        { \
+            return std::make_unique<name>(); \
+        });
+
+    ROOM_LIST(REGISTER_ROOM)
+}
+
+std::unique_ptr<Room> RoomFactory::create(RoomID id) const
+{
+    return roomFactory.create(id);
+}
+
+
 
 // Cleanup
 
@@ -177,5 +201,6 @@ namespace to_main
         TextureManager::getInstance();
         TileFactory::getInstance();
         FontManager::getInstance();
+        RoomFactory::getInstance();
     }
 }

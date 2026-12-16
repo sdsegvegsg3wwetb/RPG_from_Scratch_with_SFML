@@ -266,6 +266,13 @@ void Room::init(GameContext& context)
             overlay->setActive(true);
         }
     }
+    else {
+        auto* overlay = context.overlay.get<ParticleOverlay>();
+        if (overlay)
+        {
+            overlay->setActive(false);
+        }
+    }
 
     // 9. Load background texture
     Debug::log("[Room::init] Loading background texture...");
@@ -496,8 +503,8 @@ sf::FloatRect Room::getCameraBoundsFloat() const
 {const auto bounds = static_cast<sf::FloatRect>(data.camera_bounds);
 const float tileSize = static_cast<float>(TileConfig::TileSize);
 return {bounds.position * tileSize, bounds.size * tileSize};}
-sf::Vector2f Room::getZoom() const {return data.zoom;}
-const sf::Vector2f& Room::getZoomPtr() const {return data.zoom;}
+float Room::getZoom() const {return data.zoom;}
+const float& Room::getZoomPtr() const {return data.zoom;}
 bool Room::inRoom(const sf::Vector2f& pos) const
 {sf::Vector2f room_size = getRoomSizeFloat();
 return pos.x >= 0.f && pos.y >= 0.f && pos.x < room_size.x && pos.y < room_size.y;}
@@ -509,12 +516,12 @@ std::size_t Room::VectortoIndex(const sf::Vector2i& pos) const
 
 
 
-std::unique_ptr<RoomData> createForestRoom()
+std::unique_ptr<RoomData> createCoastRoom()
 {
     auto room = std::make_unique<RoomData>();
 
     room->room_size = {15, 12};
-    room->zoom = {1.0f, 1.0f};
+    room->zoom = 1.f;
     room->camera_bounds = {{-1,-1},{17,14}};
 
     room->static_tile_ids.resize(15 * 12, StaticTileID::Grass);
@@ -547,6 +554,7 @@ std::unique_ptr<RoomData> createForestRoom()
     room->static_tile_ids[14] = StaticTileID::EmptyCol;
     room->static_tile_ids[165] = StaticTileID::EmptyCol;
     room->static_tile_ids[179] = StaticTileID::EmptyCol;
+    room->custom_tile_ids[14] = CustomTileID::LeftMeadowTeleport;
 
     room->particle_data = {
         TextureID::Snowflake,
@@ -555,6 +563,22 @@ std::unique_ptr<RoomData> createForestRoom()
     };
 
     room->background_texture = TextureID::Background;
+
+    return room;
+}
+
+std::unique_ptr<RoomData> createMeadowRoom()
+{
+    auto room = std::make_unique<RoomData>();
+
+    room->room_size = {30, 20};
+    room->zoom = 2.f;
+    room->camera_bounds = {{-2,-2},{33,23}};
+
+    room->static_tile_ids.resize(30 * 20, StaticTileID::Grass);
+    room->custom_tile_ids.resize(30 * 20, CustomTileID::None);
+    room->static_tile_ids[19] = StaticTileID::EmptyCol;
+    room->custom_tile_ids[19] = CustomTileID::LeftCoastTeleport;
 
     return room;
 }

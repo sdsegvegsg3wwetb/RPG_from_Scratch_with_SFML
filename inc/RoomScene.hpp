@@ -6,20 +6,34 @@
 #include "RenderSettings.hpp"
 #include <algorithm>
 #include <iostream>
+#include <optional>
 
 class RoomScene : public Scene
 {
 private:
     std::unique_ptr<Room> room;
+    RoomID rid;
     Player player;
 
     sf::View view;
+
+    std::optional<RoomID> pendingRoomChange;
+
+    std::vector<EventManager::Subscription> subscriptions;
 
 public:
     RoomScene(GameContext& gamecontext, RenderContext& rendercontext)
       : Scene(gamecontext, rendercontext),
         view({0,0},{RenderSettings::View})
     {
+        subscriptions.push_back(context.events.subscribe<RoomSwitchRequest>(
+            "RoomScene",
+            [this](const RoomSwitchRequest& event)
+            {
+                requestRoomChange(event.id);
+                player.setPosition(event.playerpos);
+            }
+        ));
         OverlayRuleset gameplayRules;
         //OverlayRule{TYPE: OverlayType::Pause, CONSTRUCTED: true, ALLOWED: true}
         gameplayRules.add(OverlayType::Pause, true, true);
@@ -27,17 +41,21 @@ public:
         gameplayRules.add(OverlayType::Map, false, true);
         gameplayRules.add(OverlayType::Dialog, false, true);
         gameplayRules.add(OverlayType::Particle, true, true);
+        gameplayRules.add(OverlayType::Navigator, true, true);
         context.overlay.applyRuleset(gameplayRules);
     }
 
     void init() override
     {
-        room = std::make_unique<Forest>();
+        rid = static_cast<RoomID>
+        (context.saves.getFlag(FlagID::Room));
+        room = RoomFactory::getInstance().create(rid);
         room->init(context);
         player.setPosition(
         sf::Vector2i{context.saves.getFlag(FlagID::PlayerX),
             context.saves.getFlag(FlagID::PlayerY)}
         );
+        applyRoomZoom();
         updateView();
     }
 
@@ -48,13 +66,19 @@ public:
         static_cast<Flag>(playerpos.x), static_cast<Flag>(playerpos.y)};
         context.saves.setFlag(FlagID::PlayerX, playerflags.x);
         context.saves.setFlag(FlagID::PlayerY, playerflags.y);
+        context.saves.setFlag(FlagID::Room, static_cast<Flag>(rid));
     }
 
     void update() override
     {
+        if (context.overlay.isWorldPaused())
+        {
+            return;
+        }
+        executeRoomChange();
         if (context.input.wasPressed(InputAction::Save))
         {
-            context.events.publish(SceneSwitchRequest{SceneID::SaveSelectorScene});
+            context.overlay.activate(OverlayType::Navigator);
         }
         player.update(context,*room);
         room->update(context);
@@ -103,5 +127,34 @@ private:
             );
 
         view.setCenter(center);
+    }
+
+    void requestRoomChange(RoomID id)
+    {
+        pendingRoomChange.emplace(id);
+    }
+
+    void executeRoomChange()
+    {
+        if (!pendingRoomChange)
+        {
+            return;
+        }
+        room->save(context);
+
+        rid = *pendingRoomChange;
+        room = RoomFactory::getInstance().create(rid);
+        room->init(context);
+        applyRoomZoom();
+        pendingRoomChange.reset();
+    }
+
+    void applyRoomZoom()
+    {
+        const sf::Vector2f baseSize = RenderSettings::View;
+
+        const float zoom = room->getZoom();
+
+        view.setSize(baseSize * zoom);
     }
 };

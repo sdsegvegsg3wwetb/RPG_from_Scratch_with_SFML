@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include "Scene.hpp"
@@ -56,6 +55,9 @@ private:
 
     std::size_t current_active = 0;
     std::size_t current_menu_action = 0;
+
+    std::shared_ptr<sf::Texture> background_texture;
+    sf::RectangleShape background;
 
     // Creates a slot entry.
     TextField createEntry(const std::string& label)
@@ -133,6 +135,12 @@ private:
         const bool slotOccupied = context.saves.hasSave(id);
         const bool activeSlot = id == context.saves.getCurrentSave();
 
+        if (activeSlot)
+        {
+            menuActions.push_back(SaveAction::Save);
+            menuEntries.push_back(createActionEntry("Save"));
+        }
+
         if (slotOccupied)
         {
             menuActions.push_back(SaveAction::Load);
@@ -142,8 +150,11 @@ private:
             menuEntries.push_back(createActionEntry("Rename"));
         }
 
-        menuActions.push_back(SaveAction::Save);
-        menuEntries.push_back(createActionEntry("Save"));
+        if (!activeSlot)
+        {
+            menuActions.push_back(SaveAction::Save);
+            menuEntries.push_back(createActionEntry("Save"));
+        }
 
         if (!slotOccupied)
         {
@@ -387,8 +398,19 @@ public:
         RenderContext& rendercontext
     )
         : Scene(gamecontext, rendercontext),
-          font("../assets/fonts/calibri.ttf")
+          font("../assets/fonts/calibri.ttf"),
+          background_texture(TextureManager::getInstance().get(TextureID::SaveSelectorBackground))
     {
+        background.setTexture(background_texture.get());
+        const auto size = static_cast<sf::Vector2f>(background_texture->getSize());
+        background.setSize(size);
+        const sf::Vector2f scale = {
+            static_cast<float>(RenderSettings::View.x) / size.x,
+            static_cast<float>(RenderSettings::View.y) / size.y
+        };
+        background.setScale(scale);      
+                
+        
         current_active =
             std::min<std::size_t>(
                 context.saves.getCurrentSave(),
@@ -413,6 +435,8 @@ public:
     // Draws the visible slots and actions.
     void draw() override
     {
+        rcontext.target.draw(background);
+
         std::size_t firstVisible = 0;
 
         if (current_active >= VISIBLE_SLOTS)

@@ -15,6 +15,16 @@ struct SceneSwitchRequest
     SceneID id;
 };
 
+struct RoomSwitchRequest
+{
+    RoomID id;
+    sf::Vector2i playerpos;
+};
+
+struct SaveGameRequest
+{
+};
+
 class EventManager
 {
 public:

@@ -35,16 +35,6 @@ void Game::init()
         throw std::runtime_error("Failed SaveSystem::init");
     }
     overlay.initialize(gamecontext);
-    //create ruleset
-    OverlayRuleset gameplayRules;
-    //OverlayRule{TYPE: OverlayType::Pause, CONSTRUCTED: true, ALLOWED: true}
-    gameplayRules.add(OverlayType::Pause, true, true);
-    gameplayRules.add(OverlayType::Inventory, false, false);
-    gameplayRules.add(OverlayType::Map, false, false);
-    gameplayRules.add(OverlayType::Dialog, false, false);
-    gameplayRules.add(OverlayType::Particle, false, false);
-
-    overlay.applyRuleset(gameplayRules);
     //Testing
     scenes.init();
     scenes.requestSceneChange(SceneID::StartScene);

@@ -10,6 +10,7 @@
 //foreward declaration
 class StaticTileData;
 class CustomTile;
+class Room;
 
 // Registry Meyer-Singletons
 
@@ -101,6 +102,28 @@ public:
     void clear(FontID id);
 
     void clearCache();
+};
+
+class RoomFactory
+{
+private:
+    UniqueResourceFactory<RoomID, Room> roomFactory;
+
+    RoomFactory();
+
+    void init();
+
+public:
+    RoomFactory(const RoomFactory&) = delete;
+    RoomFactory& operator=(const RoomFactory&) = delete;
+
+    static RoomFactory& getInstance()
+    {
+        static RoomFactory instance;
+        return instance;
+    }
+
+    std::unique_ptr<Room> create(RoomID id) const;
 };
 
 

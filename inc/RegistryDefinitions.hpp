@@ -7,8 +7,9 @@
 
 #define CUSTOM_TILE_LIST(X) \
     X(Water) \
-    X(Chest)
-
+    X(Chest) \
+    X(LeftCoastTeleport) \
+    X(LeftMeadowTeleport)
 
 #define TEXTURE_LIST(X) \
     X(Grass,            "std/grass.png") \
@@ -20,7 +21,8 @@
     X(Snowflake,         "overlays/snowflake.png") \
     X(Background,         "backgrounds/std_background.png") \
     X(NineSlice,          "std/NineSlice.png") \
-    X(NineSliceButton,     "std/NineSliceButton.png")
+    X(NineSliceButton,     "std/NineSliceButton.png") \
+    X(SaveSelectorBackground,   "backgrounds/saveselector.png")
 
 #define FONT_LIST(X) \
     X(Calibri, "calibri.ttf")
@@ -29,5 +31,11 @@
     X(StartScene)     \
     X(RoomScene)      \
     X(SaveSelectorScene)
+
+#define ROOM_LIST(X) \
+    X(Coast)     \
+    X(Meadow)
+
+
     
 

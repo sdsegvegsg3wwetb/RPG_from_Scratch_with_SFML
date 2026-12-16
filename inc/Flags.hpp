@@ -9,8 +9,8 @@ enum class FlagID : uint16_t
 {
     PlayerX = 0,
     PlayerY,
-    PlayerHealth,
-    IsAlive,
+    Room,
+    Whatever,
     IsVisible,
     Count
 };
@@ -22,7 +22,7 @@ class SaveSystem;
 class Flags
 {
 private:
-    std::array<Flag,static_cast<size_t>(FlagID::Count)> flags;
+    std::vector<Flag> flags;
 
     bool load(const std::filesystem::path& path);
     bool save(const std::filesystem::path& path) const;

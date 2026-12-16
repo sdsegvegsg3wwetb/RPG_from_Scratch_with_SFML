@@ -29,7 +29,7 @@ private:
     SceneID currentScene{SceneID::None};
 
     GameContext& context;
-    RenderContext& rcontex;
+    RenderContext& rcontext;
 
     std::optional<SceneID> pending_scenechange;
 
@@ -37,13 +37,23 @@ private:
 
 public:
     SceneManager(GameContext& gamecontext, RenderContext& rendercontext)
-        : context(gamecontext), rcontex(rendercontext)
+        : context(gamecontext), rcontext(rendercontext)
     {
         subscriptions.push_back(context.events.subscribe<SceneSwitchRequest>(
             "SceneManager",
             [this](const SceneSwitchRequest& event)
             {
                 requestSceneChange(event.id);
+            }
+        ));
+        subscriptions.push_back(context.events.subscribe<SaveGameRequest>(
+            "SceneManager",
+            [this](const SaveGameRequest&)
+            {
+                if (state)
+                    state->save();
+
+                context.saves.saveCurrentSave();
             }
         ));
     }
@@ -53,7 +63,7 @@ public:
 #define X(class_name) \
         factories.registerResource(SceneID::class_name, \
             [this]() -> std::unique_ptr<Scene> { \
-                return std::make_unique<class_name>(context, rcontex); \
+                return std::make_unique<class_name>(context, rcontext); \
             });
 
         SCENE_LIST(X)
@@ -92,7 +102,8 @@ public:
         if (!pending_scenechange)
             return;
 
-        rcontex.target.setView(sf::View{sf::FloatRect{{0.f,0.f},{RenderSettings::View}}});
+        rcontext.target.setView(sf::View{sf::FloatRect{{0.f,0.f},{RenderSettings::View}}});
+        
         OverlayRuleset gameplayRules;
         //OverlayRule{TYPE: OverlayType::Pause, CONSTRUCTED: true, ALLOWED: true}
         gameplayRules.add(OverlayType::Pause, true, true);
@@ -100,6 +111,7 @@ public:
         gameplayRules.add(OverlayType::Map, false, false);
         gameplayRules.add(OverlayType::Dialog, false, false);
         gameplayRules.add(OverlayType::Particle, false, false);
+        gameplayRules.add(OverlayType::Navigator, false, false);
         context.overlay.applyRuleset(gameplayRules);
 
         const auto id = *pending_scenechange;
